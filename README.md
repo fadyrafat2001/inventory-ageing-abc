@@ -1,25 +1,46 @@
 # Inventory ageing and ABC
 
-**Status: synthetic build-in-progress case study, not a completed Power BI report.**
-
-Prepared with assistant support for review, testing and adaptation. This is not presented as prior independent work or a real company engagement. No confidential employer data is included.
+> Synthetic case study. The data is fictional and was generated for this project. Analysis in Python (pandas); a Power BI draft is also included but not tested (see "Power BI status").
 
 ## Business question
 Where is stock value concentrated, and which older stock should be reviewed first?
 
-## Data and method
-24 fictional SKUs in one snapshot dated 30 September 2026. ABC uses annual usage value, not stock quantity. Labels are precomputed for the whole snapshot, not dynamically recalculated by slicer.
+## Key findings
+- **Stock value:** EGP 145,700 across 24 SKUs at 30 Sep 2026. **EGP 77,644 (53.3%) is older than 180 days.** Value-weighted age is 192 days.
+- **Class A holds the money:** 11 SKUs, EGP 114,362 (78.5% of stock value). Of that, EGP 62,240 is older than 180 days.
+- **Four SKUs make up 73% of the aged value:** SKU-013 (Resin, 299 days, EGP 20,244), SKU-012 (Packaging, 276 days, 15,904), SKU-011 (Filler, 253 days, 12,006) and SKU-010 (Resin, 230 days, 8,550). All four are class A.
+- **Resin has the highest aged share** (63.0% of its value), then Packaging (54.1%) and Filler (41.8%).
+- The oldest lots are small: SKU-018 (414 days) and SKU-017 (391 days) together are EGP 9,298.
 
-## Reference results and limits
-Synthetic stock value is EGP 145,700; EGP 77,644 is older than 180 days. ABC counts are A: 11, B: 6, C: 7. Ageing is a review prompt, not an impairment conclusion. No inventory-turnover claim is made.
+![ageing and abc](ageing_and_abc.png)
+![review list](review_list.png)
 
-All figures describe the designed synthetic scenario, not an actual business outcome. Reference calculations and input checks were performed outside Power BI. They are acceptance targets, not proof that the M, DAX or native model works.
+## Method
+ABC uses annual usage value, sorted high to low (SKU ascending on ties). A item while the cumulative share before it is under 80%, B under 95%, otherwise C. `analysis.py` recomputes the classes and compares them with the labels in the file. Age is days since the lot was received, not days since last sale.
 
-## Included assets
-Synthetic input data, data dictionary, model specification, Power Query M source, DAX measure source, report-build steps and expected-results tests. See the supplied build documentation for table grains, relationship directions, measure definitions, tests and exclusions.
+## Validation
+`analysis.py` asserts 24 unique SKUs, stock value = quantity x cost, usage value = usage quantity x cost, stock value 145,700, aged value 77,644 and ABC counts of 11 / 6 / 7. The recomputed ABC labels match the file on all 24 SKUs. The checks pass.
 
-## Not yet implemented or verified
-A generated PBIX draft is included for testing in Power BI Desktop. This version has not been natively tested. M and DAX have not been executed in Power BI Desktop. Relationships, refresh, visuals, slicers, drill-through and interactions still need native implementation and testing. No RLS, incremental refresh, gateway or built-in time intelligence is claimed.
+## What I would check next
+1. Review the four class A lots above first: they are most of the aged value.
+2. Check usage on those SKUs: is stock this old still needed?
+3. Confirm lot dates for the two oldest, low-value SKUs.
 
-## Completion criteria
-Import and type the source data; validate keys and relationships; create each measure; compare whole-data and filtered results; test interactions; save and reopen PBIX; record the Desktop version and refresh/test results; capture actual report and Model view screenshots. Update this status only after those checks pass.
+## Limits
+Single snapshot with no movement history, so no turnover or write-down conclusion. Ageing is a review prompt, not an impairment. Lot age is a synthetic field.
+
+## Files
+`Synthetic_Inputs.xlsx`, `analysis.py`, `Queries.pq`, `Measures.dax`, build guide, `.pbix` draft.
+
+## Run it
+```
+pip install -r requirements.txt
+python analysis.py
+```
+Reads `Synthetic_Inputs.xlsx`, runs the checks, prints the tables, and writes the CSV summaries and the charts in `images/`.
+
+## Power BI status
+A generated `.pbix` draft is included. It has not been opened or tested in Power BI Desktop, and the M and DAX in `Queries.pq` and `Measures.dax` have not been run there. Relationships, refresh, visuals and slicers still need native testing. Every number in this README comes from `analysis.py` (pandas), not from Power BI.
+
+---
+Synthetic data, prepared with assistant support. Not prior independent work and not a real company engagement. No employer or customer data is included.
