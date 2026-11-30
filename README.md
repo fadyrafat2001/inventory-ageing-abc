@@ -12,8 +12,8 @@ Where is stock value concentrated, and which older stock should be reviewed firs
 - **Resin has the highest aged share** (63.0% of its value), then Packaging (54.1%) and Filler (41.8%).
 - The oldest lots are small: SKU-018 (414 days) and SKU-017 (391 days) together are EGP 9,298.
 
-![ageing and abc](ageing_and_abc.png)
-![review list](review_list.png)
+![ageing and abc](images/ageing_and_abc.svg)
+![review list](images/review_list.svg)
 
 ## Method
 ABC uses annual usage value, sorted high to low (SKU ascending on ties). A item while the cumulative share before it is under 80%, B under 95%, otherwise C. `analysis.py` recomputes the classes and compares them with the labels in the file. Age is days since the lot was received, not days since last sale.
